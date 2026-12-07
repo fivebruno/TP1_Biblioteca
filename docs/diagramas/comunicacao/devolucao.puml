@@ -1,0 +1,26 @@
+@startuml comunicacao_devolucao
+title UC-06 — Processar devolução — comunicação
+left to right direction
+
+object "Membro" as M <<ator>>
+object "Bibliotecário" as B <<ator>>
+object "biblioteca : Biblioteca" as S
+object "papel : PapelAcesso" as P
+object "empréstimo : Emprestimo" as E
+object "multa : Multa" as F
+
+M --> B : 1 Solicitar devolução
+B --> S : 2 ProcessarDevolucao(papel, exemplar, dataDevolucao)
+S --> P : 2.1 PodeAdministrar()
+S ..> B : 2.1a [permissão negada] Operação administrativa recusada\n2.2a [nenhum empréstimo ativo] Ausência de empréstimo ativo\n2.3b [data anterior à retirada] Devolução recusada\n2.6 Devolução confirmada (multa ou nulo)
+B ..> M : 2.1a.1 [permissão negada] Comunicar impedimento\n2.2a.1 [nenhum empréstimo ativo] Comunicar impedimento\n2.3b.1 [data anterior à retirada] Comunicar impedimento\n3 Comunicar resultado da devolução
+S --> S : 2.2 BuscarEmprestimoAtivo(exemplar)
+S --> E : 2.3 CalcularDiasDeAtraso(dataDevolucao)\n2.5 RegistrarDevolucao(dataDevolucao)
+E ..> S : 2.3a [data anterior à retirada] Data inválida
+S --> F : 2.4 [dias de atraso > 0] Multa(emprestimo, diasAtraso, valorDiarioMulta)
+
+note bottom of S
+  Biblioteca registra o encerramento e a eventual multa na mesma operação.
+  Encerrar remove a restrição de empréstimo ativo. Bloqueio administrativo e conservação continuam em vigor.
+end note
+@enduml

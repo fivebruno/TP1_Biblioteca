@@ -1,0 +1,49 @@
+@startuml sequencia_emprestimo
+title UC-04 — Processar empréstimo — sequência
+hide footbox
+
+actor "Membro" as M
+actor "Bibliotecário" as B
+control "biblioteca : Biblioteca" as S
+entity "papel : PapelAcesso" as P
+entity "membro : Membro" as U
+entity "exemplar : Exemplar" as X
+
+M -> B : 1 Solicitar empréstimo
+B -> S : 2 ProcessarEmprestimo(papel, membro, exemplar, dataRetirada)
+S -> P : 2.1 PodeAdministrar()
+break permissão negada
+    S --> B : 2.1a Operação administrativa recusada
+    B --> M : 2.1a.1 Comunicar impedimento
+end
+
+S -> U : 2.2 Ler CadastroValido
+break cadastro inválido
+    S --> B : 2.2a Cadastro inválido
+    B --> M : 2.2a.1 Comunicar impedimento
+end
+
+S -> S : 2.3 ContarEmprestimosAtivos(membro)
+break quantidade >= 3
+    S --> B : 2.3a Limite de ativos atingido
+    B --> M : 2.3a.1 Comunicar impedimento
+end
+
+S -> S : 2.4 EstaDisponivel(exemplar)
+S -> X : 2.4.1 Ler LiberadoParaUso e EstadoConservacao
+S -> S : 2.4.2 BuscarEmprestimoAtivo(exemplar)
+break bloqueado, inadequado ou já emprestado
+    S --> B : 2.4a Exemplar indisponível para empréstimo
+    B --> M : 2.4a.1 Comunicar impedimento
+end
+
+create entity "empréstimo : Emprestimo" as E
+S -> E : 2.5 Emprestimo(membro, exemplar, dataRetirada)
+S --> B : 2.6 Empréstimo registrado
+B --> M : 3 Informar prazo de devolução
+
+note over S
+  Biblioteca consulta os objetos cadastrados e seu histórico de empréstimos.
+  O construtor calcula o prazo de 14 dias corridos. Biblioteca inclui o empréstimo antes da confirmação.
+end note
+@enduml

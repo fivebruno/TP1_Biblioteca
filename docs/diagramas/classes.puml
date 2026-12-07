@@ -1,0 +1,154 @@
+@startuml classes
+title Modelo do SGBU — TP2
+hide circle
+skinparam classAttributeIconSize 0
+
+class Biblioteca {
+    -livros : List<Livro>
+    -exemplares : List<Exemplar>
+    -membros : List<Membro>
+    -emprestimos : List<Emprestimo>
+    -reservas : List<Reserva>
+    -multas : List<Multa>
+    -valorDiarioMulta : decimal
+    +Biblioteca(valorDiarioMulta : decimal)
+    .. Consulta e circulação ..
+    +ConsultarAcervo() : IReadOnlyList<Livro>
+    +ConsultarExemplares(livro : Livro) : IReadOnlyList<Exemplar>
+    +EstaDisponivel(exemplar : Exemplar) : bool
+    +ProcessarEmprestimo(papel : PapelAcesso, membro : Membro, exemplar : Exemplar, dataRetirada : DateOnly) : Emprestimo
+    +ProcessarDevolucao(papel : PapelAcesso, exemplar : Exemplar, dataDevolucao : DateOnly) : Multa?
+    +RealizarReserva(papel : PapelMembro, livro : Livro, dataReserva : DateOnly) : Reserva
+    .. Gestão administrativa ..
+    +CadastrarLivro(papel : PapelAcesso, livro : Livro) : void
+    +AtualizarLivro(papel : PapelAcesso, livro : Livro, titulo : string, autor : string, isbn : string) : void
+    +RemoverLivro(papel : PapelAcesso, livro : Livro) : void
+    +CadastrarExemplar(papel : PapelAcesso, exemplar : Exemplar) : void
+    +AtualizarExemplar(papel : PapelAcesso, exemplar : Exemplar, estado : EstadoConservacao, liberado : bool) : void
+    +RemoverExemplar(papel : PapelAcesso, exemplar : Exemplar) : void
+    +IdentificarMembro(matricula : string) : Membro
+    +ConsultarMembros(papel : PapelAcesso) : IReadOnlyList<Membro>
+    +CadastrarMembro(papel : PapelAcesso, membro : Membro) : void
+    +AtualizarMembro(papel : PapelAcesso, membro : Membro, nome : string, tipo : TipoMembro, cadastroValido : bool) : void
+    +RemoverMembro(papel : PapelAcesso, membro : Membro) : void
+    +ConsultarReservas(papel : PapelAcesso) : IReadOnlyList<Reserva>
+    +CancelarReserva(papel : PapelAcesso, reserva : Reserva) : void
+    +AtenderReserva(papel : PapelAcesso, reserva : Reserva) : void
+    +ConsultarMultas(papel : PapelAcesso) : IReadOnlyList<Multa>
+    +RegistrarPagamento(papel : PapelAcesso, multa : Multa) : void
+    .. Consultas internas ao histórico ..
+    -ContarEmprestimosAtivos(membro : Membro) : int
+    -BuscarEmprestimoAtivo(exemplar : Exemplar) : Emprestimo?
+    -TemExemplarEmprestado(livro : Livro) : bool
+}
+
+abstract class PapelAcesso {
+    {abstract} +PodeAdministrar() : bool
+}
+
+class PapelMembro {
+    +Membro : Membro
+    +PapelMembro(membro : Membro)
+    +PodeAdministrar() : bool
+}
+
+class PapelBibliotecario {
+    +PapelBibliotecario()
+    +PodeAdministrar() : bool
+}
+
+class Livro {
+    +Titulo : string
+    +Autor : string
+    +Isbn : string
+    +Livro(titulo : string, autor : string, isbn : string)
+    ~AtualizarDados(titulo : string, autor : string, isbn : string) : void
+}
+
+class Exemplar {
+    +CodigoPatrimonio : string
+    +EstadoConservacao : EstadoConservacao
+    +LiberadoParaUso : bool
+    +Exemplar(codigoPatrimonio : string, livro : Livro, estado : EstadoConservacao, liberado : bool)
+    ~AtualizarCondicao(estado : EstadoConservacao, liberado : bool) : void
+}
+
+class Membro {
+    +Nome : string
+    +Matricula : string
+    +Tipo : TipoMembro
+    +CadastroValido : bool
+    +Membro(nome : string, matricula : string, tipo : TipoMembro, cadastroValido : bool)
+    ~AtualizarCadastro(nome : string, tipo : TipoMembro, cadastroValido : bool) : void
+}
+
+class Emprestimo {
+    +DataRetirada : DateOnly
+    +PrazoDevolucao : DateOnly
+    +DataDevolucao : DateOnly?
+    +/Ativo : bool
+    +/DiasDeAtraso : int
+    ~Emprestimo(membro : Membro, exemplar : Exemplar, dataRetirada : DateOnly)
+    ~CalcularDiasDeAtraso(dataDevolucao : DateOnly) : int
+    ~RegistrarDevolucao(dataDevolucao : DateOnly) : void
+}
+
+class Reserva {
+    +Situacao : SituacaoReserva
+    ~Cancelar() : void
+    ~Atender() : void
+    +DataReserva : DateOnly
+    ~Reserva(livro : Livro, membro : Membro, dataReserva : DateOnly)
+}
+
+class Multa {
+    +Valor : decimal
+    +Paga : bool
+    ~Multa(emprestimo : Emprestimo, diasAtraso : int, valorDiario : decimal)
+    ~RegistrarPagamento() : void
+}
+
+enum EstadoConservacao {
+    Adequado
+    Inadequado
+}
+
+enum SituacaoReserva {
+    Ativa
+    Cancelada
+    Atendida
+}
+
+Reserva ..> SituacaoReserva
+
+enum TipoMembro {
+    Aluno
+    Professor
+    Funcionario
+}
+
+PapelAcesso <|-- PapelMembro
+PapelAcesso <|-- PapelBibliotecario
+Biblioteca ..> PapelAcesso : verifica autorização
+PapelMembro --> "1" Membro : membro identificado
+Livro "1" -- "0..*" Exemplar : exemplares
+Membro "1" -- "0..*" Emprestimo : empréstimos
+Exemplar "1" -- "0..*" Emprestimo : histórico
+Livro "1" -- "0..*" Reserva : reservas
+Membro "1" -- "0..*" Reserva : reservas
+Emprestimo "1" -- "0..1" Multa : multa por atraso
+Multa "0..*" --> "1" Membro : /Membro via empréstimo
+Exemplar ..> EstadoConservacao
+Membro ..> TipoMembro
+
+note bottom of Emprestimo
+  Prazo de 14 dias corridos.
+  Até três ativos por membro e um por exemplar.
+end note
+
+legend bottom
+  + público   ~ interno ao projeto de domínio   - privado   / derivado
+  As propriedades públicas das entidades permitem leitura pelo console.
+  Cada coleção privada de Biblioteca admite zero ou mais registros.
+endlegend
+@enduml

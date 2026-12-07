@@ -6,7 +6,7 @@
 - **Professor:** Orlando Fonseca
 - **Aluno:** Bruno César Pimentel Vieira
 - **E-mail:** brunoc.vieira@al.infnet.edu.br
-- **Entrega:** TP1
+- **Entrega:** TP2, com o protótipo do TP1 preservado
 - **Linguagem:** C#
 - **Framework:** .NET 10
 
@@ -14,11 +14,11 @@
 
 O projeto tem como objetivo desenvolver um Sistema de Gestão de Biblioteca Universitária que contemple o gerenciamento do acervo bibliográfico, dos membros e das operações de empréstimo, devolução, reserva e cobrança de multas.
 
-O desenvolvimento será realizado progressivamente, começando pelo levantamento dos requisitos e pela implementação de um programa standalone e evoluindo para um sistema com persistência de dados, API e autenticação.
+No TP2, os casos de uso do TP1 orientam a implementação em C# de um console com armazenamento em memória. O objetivo é demonstrar como as entidades, as coleções privadas e o comportamento polimórfico dos papéis de acesso realizam as regras do modelo aprovado pelo estudante.
 
-## Conteúdo do TP1
+## Base desenvolvida no TP1
 
-A entrega contempla:
+O TP1 reuniu os seguintes materiais.
 
 1. Documento de requisitos funcionais e não funcionais.
 2. Documentação das regras de negócio.
@@ -38,52 +38,62 @@ A entrega contempla:
 - Markdown
 - PlantUML
 
-## Estrutura
+## Executar e testar
 
-- `docs/requisitos.md` — Engenharia de requisitos e casos de uso.
-- `docs/ambiente_e_prototipo.md` — Configuração e documentação do programa.
-- `docs/revisao_e_entrega.md` — Revisão técnica e consolidação.
-- `docs/diagramas/casos_de_uso.puml` — Diagrama UML editável.
-- `src/BibliotecaStandaloneTP1/Program.cs` — Código-fonte do protótipo.
+Na raiz do repositório, com o SDK .NET 10 indicado em `global.json`, execute os comandos abaixo.
 
-## Como executar
+```powershell
+dotnet build src/BibliotecaStandaloneTP1
+dotnet run --project src/BibliotecaStandaloneTP1
+```
 
-### Pré-requisito
+Os comandos a seguir executam os cenários de verificação e abrem o verificador original do TP1, respectivamente.
 
-Ter o .NET 10 SDK instalado.
+```powershell
+dotnet run --project testes/VerificacaoTP2
+dotnet run --project src/BibliotecaStandaloneTP1 -- --tp1
+```
 
-### 1. Abrir o terminal na raiz do projeto
+## Usar o console TP2
 
-### 2. Verificar o SDK
+1. Informe a diária da multa em reais. O console aceita vírgula decimal e datas no formato `dd/mm/aaaa`.
+2. Selecione **Bibliotecário**. Em **Acervo**, cadastre um livro e depois um exemplar da obra. Em **Membros**, cadastre um integrante da comunidade acadêmica.
+3. Processe um empréstimo indicando a matrícula, o exemplar e a data da retirada. O prazo aparece na confirmação.
+4. Use **Trocar papel** para entrar como membro pela matrícula. Consulte o acervo ou reserve um livro que tenha pelo menos um exemplar emprestado.
+5. Volte ao papel de bibliotecário para processar a devolução, consultar multas, registrar pagamento, cancelar ou atender uma reserva. As operações de gestão também permitem atualizar e remover cadastros conforme seus vínculos.
 
-`dotnet --version`
+A escolha de papel simula a autorização no console. O domínio verifica `PodeAdministrar()` antes de cada operação administrativa. A mesma chamada recebe respostas diferentes para um membro e para um bibliotecário. As solicitações de empréstimo e devolução são feitas ao bibliotecário, conforme os casos de uso do TP1.
 
-### 3. Compilar
+## Decisões e limites
 
-`dotnet build src/BibliotecaStandaloneTP1`
+Os registros existem durante a execução. A disponibilidade combina liberação administrativa, conservação e ausência de empréstimo ativo. O cancelamento e o atendimento preservam o histórico da reserva. A devolução calcula a multa antes de encerrar o empréstimo. A biblioteca recusa a exclusão de um cadastro que possua vínculos. ISBN, matrícula e patrimônio são únicos. A comparação despreza espaços nas extremidades e diferenças de caixa. Para ISBN também são desconsiderados espaços e hífens de apresentação. O sistema utiliza as mesmas regras de circulação para os três tipos de membro.
 
-### 4. Executar
+## Estrutura e documentação
 
-`dotnet run --project src/BibliotecaStandaloneTP1`
+| Caminho | Conteúdo |
+|---|---|
+| [Requisitos](docs/requisitos.md) e [modelagem](docs/modelagem.md) | Regras, contratos e cobertura dos 11 casos de uso. |
+| [Rastreabilidade](docs/rastreabilidade.md) e [registro de alterações](docs/registro_alteracoes.md) | Correspondência modelo–código, decisões e resultados dos testes. |
+| [Ambiente e protótipo](docs/ambiente_e_prototipo.md) e [revisão do TP1](docs/revisão_e_entrega.md) | Documentação histórica da primeira entrega. |
+| [Biblioteca.Dominio](src/Biblioteca.Dominio/Biblioteca.Dominio.csproj) | Entidades, enumerações, papéis e coordenadora em memória. |
+| [BibliotecaStandaloneTP1](src/BibliotecaStandaloneTP1/Program.cs) | Ponto de entrada TP2 e opção de execução do verificador original. |
+| [VerificacaoTP2](testes/VerificacaoTP2/Program.cs) | Bateria executável de testes do domínio e do console. |
 
-## Funcionamento do protótipo
+## Diagramas
 
-O programa solicita informações sobre a quantidade de empréstimos ativos, a validade do cadastro do membro, a disponibilidade do exemplar e suas condições de conservação.
+O PDF reúne os sete diagramas do TP2 e o relatório de rastreabilidade. [Baixar o PDF de modelagem e rastreabilidade](docs/TP2_Modelagem_e_Rastreabilidade.pdf)
 
-Em seguida, verifica determinadas regras de negócio para informar se o empréstimo pode ser permitido.
-
-O programa é demonstrativo e não realiza registros permanentes.
-
-## Escopo futuro
-
-Nas próximas etapas serão implementadas as entidades do domínio, as operações completas da biblioteca, os mecanismos de persistência, a API e a autenticação.
-
-## Documentação
-
-Os arquivos Markdown estão disponíveis na pasta `docs`, incluindo a documentação das regras de negócio e os casos de uso que orientarão as próximas implementações.
+| Diagrama | Fonte PlantUML | Exportação |
+|---|---|---|
+| Casos de uso do TP1 | [Fonte](docs/diagramas/casos_de_uso.puml) | [PNG](docs/diagramas/casos_de_uso.png) |
+| Classes do TP2 | [Fonte](docs/diagramas/classes.puml) | [PNG](docs/diagramas/classes.png) |
+| Sequência de empréstimo | [Fonte](docs/diagramas/sequencia/emprestimo.puml) | [PNG](docs/diagramas/sequencia/sequencia_emprestimo.png) |
+| Sequência de devolução | [Fonte](docs/diagramas/sequencia/devolucao.puml) | [PNG](docs/diagramas/sequencia/sequencia_devolucao.png) |
+| Sequência de reserva | [Fonte](docs/diagramas/sequencia/reserva.puml) | [PNG](docs/diagramas/sequencia/sequencia_reserva.png) |
+| Comunicação de empréstimo | [Fonte](docs/diagramas/comunicacao/emprestimo.puml) | [PNG](docs/diagramas/comunicacao/comunicacao_emprestimo.png) |
+| Comunicação de devolução | [Fonte](docs/diagramas/comunicacao/devolucao.puml) | [PNG](docs/diagramas/comunicacao/comunicacao_devolucao.png) |
+| Comunicação de reserva | [Fonte](docs/diagramas/comunicacao/reserva.puml) | [PNG](docs/diagramas/comunicacao/comunicacao_reserva.png) |
 
 ## Repositório GitHub
 
-O código-fonte, a documentação técnica e o diagrama UML do projeto estão disponíveis no repositório:
-
-[TP1 — Sistema de Gestão de Biblioteca Universitária (SGBU)](https://github.com/fivebruno/TP1_Biblioteca)
+[TP1 e TP2 — Sistema de Gestão de Biblioteca Universitária](https://github.com/fivebruno/TP1_Biblioteca)

@@ -1,0 +1,32 @@
+@startuml sequencia_reserva
+title UC-07 — Realizar reserva — sequência
+hide footbox
+
+actor "Membro" as M
+control "biblioteca : Biblioteca" as S
+entity "papel : PapelMembro" as P
+entity "membro : Membro" as U
+
+M -> S : 1 ConsultarAcervo()
+S --> M : 1.1 Livros cadastrados
+M -> S : 2 RealizarReserva(papel, livro, dataReserva)
+S -> P : 2.1 Ler Membro
+S -> U : 2.2 Ler CadastroValido
+break cadastro inválido
+    S --> M : 2.2a Cadastro inválido
+end
+
+S -> S : 2.3 TemExemplarEmprestado(livro)
+break nenhum exemplar do livro com empréstimo ativo
+    S --> M : 2.3a Reserva impedida
+end
+
+create entity "reserva : Reserva" as R
+S -> R : 2.4 Reserva(livro, membro, dataReserva)
+S --> M : 2.5 Reserva registrada
+
+note over S
+  O membro seleciona um livro do acervo. A reserva identifica a obra e o membro.
+  Biblioteca consulta empréstimos ativos e inclui a reserva somente após as verificações.
+end note
+@enduml

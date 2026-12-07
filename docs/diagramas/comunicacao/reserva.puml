@@ -1,0 +1,22 @@
+@startuml comunicacao_reserva
+title UC-07 — Realizar reserva — comunicação
+left to right direction
+
+object "Membro" as M <<ator>>
+object "biblioteca : Biblioteca" as S
+object "papel : PapelMembro" as P
+object "membro : Membro" as U
+object "reserva : Reserva" as R
+
+M --> S : 1 ConsultarAcervo()\n2 RealizarReserva(papel, livro, dataReserva)
+S ..> M : 1.1 Livros cadastrados\n2.2a [cadastro inválido] Cadastro inválido\n2.3a [nenhum exemplar do livro com empréstimo ativo] Reserva impedida\n2.5 Reserva registrada
+S --> P : 2.1 Ler Membro
+S --> U : 2.2 Ler CadastroValido
+S --> S : 2.3 TemExemplarEmprestado(livro)
+S --> R : 2.4 Reserva(livro, membro, dataReserva)
+
+note bottom of S
+  O membro seleciona um livro do acervo. A reserva identifica a obra e o membro.
+  Biblioteca consulta empréstimos ativos e inclui a reserva somente após as verificações.
+end note
+@enduml

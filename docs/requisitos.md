@@ -367,7 +367,6 @@ Esta documentação será revisada conforme as decisões pendentes forem esclare
 
 ## 13. Diagrama UML de Casos de Uso
 
-O diagrama apresenta os atores e suas interações
-com as principais funcionalidades do sistema.
+O diagrama apresenta os atores e suas interações com as principais funcionalidades do sistema.
 
 ![Diagrama UML de Casos de Uso](diagramas/casos_de_uso.png)
