@@ -96,4 +96,4 @@ O PDF reúne os sete diagramas do TP2 e o relatório de rastreabilidade. [Baixar
 
 ## Repositório GitHub
 
-[TP1 e TP2 — Sistema de Gestão de Biblioteca Universitária](https://github.com/fivebruno/TP1_Biblioteca)
+[TP1 e TP2 — Sistema de Gestão de Biblioteca Universitária](https://github.com/fivebruno/PB_Biblioteca)
