@@ -56,11 +56,15 @@ dotnet run --project src/BibliotecaStandaloneTP1 -- --tp1
 
 ## Usar o console TP2
 
-1. Informe a diária da multa em reais. O console aceita vírgula decimal e datas no formato `dd/mm/aaaa`.
-2. Selecione **Bibliotecário**. Em **Acervo**, cadastre um livro e depois um exemplar da obra. Em **Membros**, cadastre um integrante da comunidade acadêmica.
-3. Processe um empréstimo indicando a matrícula, o exemplar e a data da retirada. O prazo aparece na confirmação.
-4. Use **Trocar papel** para entrar como membro pela matrícula. Consulte o acervo ou reserve um livro que tenha pelo menos um exemplar emprestado.
-5. Volte ao papel de bibliotecário para processar a devolução, consultar multas, registrar pagamento, cancelar ou atender uma reserva. As operações de gestão também permitem atualizar e remover cadastros conforme seus vínculos.
+Os cadastros e as operações ficam em memória durante a execução. Use **9 Trocar papel** para alternar entre bibliotecário e membro na mesma sessão.
+
+1. Informe a diária da multa em reais, por exemplo `2,00`, e escolha **1 Bibliotecário**.
+2. Em **5 Acervo → 1 Cadastrar livro**, informe título, autor e ISBN.
+3. Em **5 Acervo → 4 Cadastrar exemplar**, informe um patrimônio único, como `P1`. Em **Número do livro**, digite o número exibido ao lado do título. Escolha **1 Adequado** e responda `S` em **Liberado para uso** para que o exemplar possa ser emprestado.
+4. Em **6 Membros → 2 Cadastrar**, informe nome, matrícula, tipo de membro e marque o cadastro como válido.
+5. Em **3 Processar empréstimo**, informe a matrícula cadastrada. Escolha o livro e o exemplar pelos números exibidos e informe a data de retirada no formato `dd/mm/aaaa`. O console confirma o prazo de devolução de 14 dias corridos.
+6. Para testar a reserva, use **9 Trocar papel → 2 Membro** e informe a matrícula. Em **2 Reservar livro**, escolha um livro com pelo menos um exemplar emprestado e informe a data da reserva. A opção **1 Consultar acervo e disponibilidade** mostra os exemplares cadastrados e sua disponibilidade.
+7. Volte ao papel de bibliotecário para usar **4 Processar devolução**, **7 Reservas** ou **8 Multas**. As operações de gestão também permitem atualizar e remover cadastros conforme seus vínculos.
 
 A escolha de papel simula a autorização no console. O domínio verifica `PodeAdministrar()` antes de cada operação administrativa. A mesma chamada recebe respostas diferentes para um membro e para um bibliotecário. As solicitações de empréstimo e devolução são feitas ao bibliotecário, conforme os casos de uso do TP1.
 

@@ -47,12 +47,14 @@ static void Executar()
                 continue;
             }
 
-            Console.WriteLine("1 Consultar acervo e disponibilidade | 2 Reservar livro | 9 Trocar papel | 0 Sair");
-            if (papel.PodeAdministrar())
+            bool podeAdministrar = papel.PodeAdministrar();
+            Console.WriteLine("1 Consultar acervo e disponibilidade | 2 Reservar livro");
+            if (podeAdministrar)
             {
                 Console.WriteLine("3 Processar empréstimo | 4 Processar devolução | 5 Acervo | 6 Membros | 7 Reservas | 8 Multas");
             }
-            else
+            Console.WriteLine("9 Trocar papel | 0 Sair");
+            if (!podeAdministrar)
             {
                 Console.WriteLine("Para solicitar empréstimo ou devolução, apresente o exemplar ao bibliotecário.");
             }
@@ -61,9 +63,23 @@ static void Executar()
             {
                 case "0": return;
                 case "1":
-                    foreach (var livro in Listar(biblioteca.ConsultarAcervo(), l => $"{l.Titulo} — {l.Autor} ({l.Isbn})"))
-                        Listar(biblioteca.ConsultarExemplares(livro), e =>
-                            $"{e.CodigoPatrimonio} — {e.EstadoConservacao} — {(biblioteca.EstaDisponivel(e) ? "disponível" : "indisponível")}");
+                    var livros = biblioteca.ConsultarAcervo();
+                    if (livros.Count == 0)
+                        Console.WriteLine("Nenhum livro cadastrado no acervo.");
+
+                    foreach (var livro in livros)
+                    {
+                        Console.WriteLine($"{livro.Titulo} — {livro.Autor} ({livro.Isbn})");
+                        var exemplares = biblioteca.ConsultarExemplares(livro);
+                        if (exemplares.Count == 0)
+                            Console.WriteLine("  Nenhum exemplar cadastrado para este livro.");
+
+                        foreach (var exemplar in exemplares)
+                        {
+                            string disponibilidade = biblioteca.EstaDisponivel(exemplar) ? "disponível" : "indisponível";
+                            Console.WriteLine($"  {exemplar.CodigoPatrimonio} — {exemplar.EstadoConservacao} — {disponibilidade}");
+                        }
+                    }
                     break;
                 case "2":
                     if (papel is not PapelMembro leitor)
@@ -71,8 +87,21 @@ static void Executar()
                     var reserva = biblioteca.RealizarReserva(leitor, LivroDoAcervo(biblioteca), Data("Data da reserva"));
                     Console.WriteLine($"Reserva registrada para {reserva.Membro.Nome}: {reserva.Livro.Titulo}.");
                     break;
+                case "3" when !podeAdministrar:
+                    Console.WriteLine("Somente o bibliotecário pode processar empréstimos. Use 9 Trocar papel.");
+                    break;
                 case "3":
-                    var membro = biblioteca.IdentificarMembro(Linha("Matrícula"));
+                    Membro membro;
+                    try
+                    {
+                        membro = biblioteca.IdentificarMembro(Linha("Matrícula"));
+                    }
+                    catch (InvalidOperationException erro)
+                    {
+                        Console.WriteLine($"{erro.Message} Confira a matrícula ou use 6 Membros > 2 Cadastrar.");
+                        break;
+                    }
+
                     var emprestimo = biblioteca.ProcessarEmprestimo(papel, membro, ExemplarDoAcervo(biblioteca), Data("Data de retirada"));
                     Console.WriteLine($"Empréstimo registrado. Prazo: {emprestimo.PrazoDevolucao:dd/MM/yyyy}.");
                     break;
@@ -102,7 +131,8 @@ static void GerenciarAcervo(SistemaBiblioteca biblioteca, PapelAcesso papel)
     {
         case "1":
             biblioteca.CadastrarLivro(papel, new Livro(Linha("Título"), Linha("Autor"), Linha("ISBN")));
-            break;
+            Console.WriteLine("Livro cadastrado. Para adicionar um exemplar, use 5 Acervo > 4 Cadastrar exemplar.");
+            return;
         case "2":
             biblioteca.AtualizarLivro(papel, LivroDoAcervo(biblioteca), Linha("Título"), Linha("Autor"), Linha("ISBN"));
             break;
@@ -167,11 +197,23 @@ static void GerenciarMultas(SistemaBiblioteca biblioteca, PapelAcesso papel)
     }
 }
 
-static Livro LivroDoAcervo(SistemaBiblioteca biblioteca) =>
-    Selecionar(Listar(biblioteca.ConsultarAcervo(), l => $"{l.Titulo} ({l.Isbn})"));
+static Livro LivroDoAcervo(SistemaBiblioteca biblioteca)
+{
+    var livros = biblioteca.ConsultarAcervo();
+    if (livros.Count == 0)
+        throw new InvalidOperationException("Nenhum livro cadastrado no acervo.");
 
-static Exemplar ExemplarDoAcervo(SistemaBiblioteca biblioteca) =>
-    Selecionar(Listar(biblioteca.ConsultarExemplares(LivroDoAcervo(biblioteca)), e => e.CodigoPatrimonio));
+    return Selecionar(Listar(livros, l => $"{l.Titulo} ({l.Isbn})"), "Número do livro");
+}
+
+static Exemplar ExemplarDoAcervo(SistemaBiblioteca biblioteca)
+{
+    var exemplares = biblioteca.ConsultarExemplares(LivroDoAcervo(biblioteca));
+    if (exemplares.Count == 0)
+        throw new InvalidOperationException("Nenhum exemplar cadastrado para este livro. Use 5 Acervo > 4 Cadastrar exemplar.");
+
+    return Selecionar(Listar(exemplares, e => e.CodigoPatrimonio), "Número do exemplar");
+}
 
 static IReadOnlyList<T> Listar<T>(IReadOnlyList<T> itens, Func<T, string> descrever)
 {
@@ -182,11 +224,11 @@ static IReadOnlyList<T> Listar<T>(IReadOnlyList<T> itens, Func<T, string> descre
     return itens;
 }
 
-static T Selecionar<T>(IReadOnlyList<T> itens)
+static T Selecionar<T>(IReadOnlyList<T> itens, string campo = "Número do item")
 {
     if (itens.Count == 0)
         throw new InvalidOperationException("Não há itens para selecionar.");
-    if (!int.TryParse(Linha("Número do item"), out int indice) || indice < 1 || indice > itens.Count)
+    if (!int.TryParse(Linha(campo), out int indice) || indice < 1 || indice > itens.Count)
         throw new ArgumentException("Seleção inválida.");
     return itens[indice - 1];
 }

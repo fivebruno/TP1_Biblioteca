@@ -78,7 +78,7 @@ Caso("T14", _ =>
 {
     string saida = RodarConsole(["abc", "2,50", "x", "1", "opção-inválida", "1", "0"]);
     Verificar(saida.Contains("valor diário positivo") && saida.Contains("Papel inválido")
-        && saida.Contains("Opção inválida") && saida.Contains("Nenhum registro"));
+        && saida.Contains("Opção inválida") && saida.Contains("Nenhum livro cadastrado no acervo."));
 });
 Caso("T15", c =>
 {
@@ -218,6 +218,35 @@ Caso("C01", _ =>
         Verificar(saida.Contains(esperado));
 });
 Caso("C02", _ => Verificar(RodarConsole(["0", "S", "S", "S", "N"], "--tp1").Contains("Empréstimo permitido")));
+Caso("C03", _ =>
+{
+    string saida = RodarConsole([
+        "2,00", "1",
+        "3", "136",
+        "6", "2", "Ana", "1", "1", "S",
+        "3", "1",
+        "5", "1", "pp", "sl", "9788535932560",
+        "9", "2", "1", "1", "3", "2", "1", "11/12/2026",
+        "9", "1", "3", "1", "1",
+        "5", "4", "P1", "1", "1", "S",
+        "1", "3", "1", "1", "1", "11/12/2026", "1", "0"
+    ]);
+
+    foreach (var esperado in new[]
+    {
+        "Matrícula não cadastrada. Confira a matrícula ou use 6 Membros > 2 Cadastrar.",
+        "Nenhum livro cadastrado no acervo.",
+        "Livro cadastrado. Para adicionar um exemplar, use 5 Acervo > 4 Cadastrar exemplar.",
+        "  Nenhum exemplar cadastrado para este livro.",
+        "Somente o bibliotecário pode processar empréstimos. Use 9 Trocar papel.",
+        "A reserva exige ao menos um exemplar do livro emprestado.",
+        "Nenhum exemplar cadastrado para este livro. Use 5 Acervo > 4 Cadastrar exemplar.",
+        "P1 — Adequado — disponível",
+        "Empréstimo registrado. Prazo: 25/12/2026.",
+        "P1 — Adequado — indisponível"
+    })
+        Verificar(saida.Contains(esperado));
+});
 
 Console.WriteLine($"{total - falhas}/{total} cenários aprovados.");
 return falhas == 0 ? 0 : 1;
