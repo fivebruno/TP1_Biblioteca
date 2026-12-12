@@ -1,5 +1,7 @@
 # Sistema de Gestão de Biblioteca Universitária (SGBU)
 
+[Vídeo Demonstrativo - TP2_PB_Back_End](https://www.loom.com/share/f978ed1993c64bcab4a7842af3afe994)
+
 ## Projeto de Bloco — Desenvolvimento Back-End
 
 - **Instituição:** Instituto Infnet
