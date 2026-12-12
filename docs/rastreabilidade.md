@@ -28,7 +28,7 @@ O modelo aprovado pelo estudante define seis entidades, a coordenadora `Bibliote
 - O executável agora referencia o domínio. A seleção do papel simula a autorização acadêmica no console e o verificador histórico continua acessível pelo argumento `--tp1`. [Projeto executável](../src/BibliotecaStandaloneTP1/BibliotecaStandaloneTP1.csproj)
 - A conferência dos contratos públicos e internos do domínio encontrou correspondência com o UML. O bloqueio de sincronização, as rotinas privadas de validação e a apresentação no console são detalhes da implementação.
 
-## Evidência da execução em 07/12/2026
+## Evidência da execução em 11/12/2026
 
 | Cenários | Verificação | Resultado observado |
 |---|---|---|
@@ -37,6 +37,10 @@ O modelo aprovado pelo estudante define seis entidades, a coordenadora `Bibliote
 | T13–T18 | Recusa por papel, recuperação do console após entrada inválida, nova vaga após devolução, dano na devolução, livro sem exemplares e multa duplicada. | 6 aprovados |
 | R01–R04 | Cancelamento, atendimento sem abrir empréstimo, recusa de novas transições, autorização e reserva de outra biblioteca. | 4 aprovados |
 | I01–I05 | Unicidade, cadastros externos, histórico protegido, pagamento, falhas na devolução, regularização e remoção de cadastros livres. | 5 aprovados |
-| C01–C02 | Fluxo completo no executável com troca de papel e execução do verificador TP1. | 2 aprovados |
+| C01–C03 | Fluxo completo com troca de papel, execução do verificador TP1 e orientações do console sobre matrícula, acervo, exemplares e permissões de empréstimo. | 3 aprovados |
+
+A bateria confirmou **30/30 cenários aprovados**.
 
 Os testes usam R$ 2,50 como dado de exemplo. No caso T08, três dias de atraso produziram uma multa de R$ 7,50. A aplicação pede a diária a cada inicialização. O comando para repetir a bateria na raiz é `dotnet run --project testes/VerificacaoTP2`. [Cenários executáveis](../testes/VerificacaoTP2/Program.cs)
+
+[Vídeo Demonstrativo - TP2_PB_Back_End](https://www.loom.com/share/f978ed1993c64bcab4a7842af3afe994)
